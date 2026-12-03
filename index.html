@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090b1c">
+<title>ZDX GAME — Your World. Your Game.</title>
+<style>
+:root{--bg:#090b1c;--panel:#141832;--panel2:#1c2245;--blue:#42c8ff;--purple:#9b6bff;--text:#f5f7ff;--muted:#aab2d3;--good:#62e6ad}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#20245a 0,#090b1c 48%);color:var(--text);font-family:system-ui,Arial,sans-serif;min-height:100vh}
+header{padding:22px 16px;text-align:center;border-bottom:1px solid #343b70;background:#0b0e22cc}
+.logo{font-size:clamp(2rem,8vw,3.4rem);font-weight:900;letter-spacing:3px;background:linear-gradient(90deg,var(--blue),#fff,var(--purple));background-clip:text;color:transparent}
+.tag{color:var(--muted);margin-top:4px}.wrap{width:min(920px,92%);margin:26px auto}
+h1,h2{margin-top:0}.intro{text-align:center;padding:25px 12px}.intro h1{font-size:clamp(1.7rem,6vw,2.5rem);margin-bottom:8px}.intro p{color:var(--muted)}
+.panel{background:linear-gradient(145deg,var(--panel),#10142b);border:1px solid #343b70;border-radius:18px;padding:20px;margin:16px 0;box-shadow:0 12px 35px #0005}
+.games{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.game{background:var(--panel2);border:1px solid #424b89;border-radius:14px;padding:18px}
+button{border:0;border-radius:10px;padding:11px 16px;background:linear-gradient(90deg,#168dc7,#8054df);color:white;font-weight:750;font-size:1rem;cursor:pointer;margin:5px 4px 5px 0}
+button:hover{filter:brightness(1.12)}button.secondary{background:#343b65}
+input{width:100%;max-width:360px;padding:12px;border:1px solid #566092;border-radius:10px;background:#090d20;color:white;font-size:1rem;margin:7px 0}
+.gamebox{margin-top:12px;padding:13px;border-radius:12px;background:#0b1028;min-height:75px}
+.big{font-size:2rem;font-weight:800;color:var(--blue)}.muted{color:var(--muted)}.score{color:var(--good);font-weight:700}
+footer{text-align:center;color:var(--muted);padding:25px}
+ol{padding-left:22px}li{margin:7px 0}
+</style>
+</head>
+<body>
+<header><div class="logo">ZDX GAME</div><div class="tag">Your World. Your Game.</div></header>
+<main class="wrap">
+<section class="intro"><h1>Welcome to your game world</h1><p>Play quick challenges, beat your best score, and have fun.</p></section>
+<section class="panel">
+<h2>Player profile</h2><label for="nickname">Choose a nickname</label><br>
+<input id="nickname" maxlength="18" placeholder="Your player name">
+<button onclick="saveName()">Save nickname</button>
+<p id="welcome" class="muted">Choose a nickname to get started.</p>
+</section>
+<section class="panel"><h2>Play mini-games</h2><div class="games">
+<div class="game"><h3>⚡ Reaction Challenge</h3><p class="muted">Wait for the green signal, then tap as quickly as you can.</p><button onclick="startReaction()">Start game</button><div class="gamebox" id="reactionBox">Press Start when you're ready.</div></div>
+<div class="game"><h3>🔢 Number Guess</h3><p class="muted">Guess the secret number from 1 to 20.</p><button onclick="startGuess()">New round</button><div class="gamebox"><input id="guessInput" type="number" min="1" max="20" placeholder="Enter 1–20"><button onclick="checkGuess()">Guess</button><p id="guessResult" class="muted">Start a round first.</p></div></div>
+<div class="game"><h3>🧠 Memory Match</h3><p class="muted">Find the matching pairs.</p><button onclick="startMemory()">Start game</button><div class="gamebox" id="memoryBox">Tap Start to play.</div></div>
+</div></section>
+<section class="panel"><h2>Your scores</h2><p id="scores" class="muted">Your best scores will appear here on this device.</p><h3>Local leaderboard</h3><ol id="leaderboard"><li class="muted">Play a game to add your score.</li></ol><p class="muted">Note: scores and nickname are saved only in this browser on this device. This prototype does not have online accounts or a global leaderboard.</p></section>
+</main>
+<footer>© <span id="year"></span> ZDX GAME · Your World. Your Game.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let player=localStorage.getItem('zdx_name')||'', best=JSON.parse(localStorage.getItem('zdx_best')||'{}'), scores=JSON.parse(localStorage.getItem('zdx_scores')||'[]');
+function showProfile(){ $('nickname').value=player; $('welcome').textContent=player?`Welcome, ${player}! Ready to play?`:'Choose a nickname to get started.'; renderScores(); }
+function saveName(){let n=$('nickname').value.trim().slice(0,18);if(!n){$('welcome').textContent='Please enter a nickname first.';return}player=n;localStorage.setItem('zdx_name',player);showProfile()}
+function addScore(game,score){scores.unshift({game,score,name:player||'Player'});scores=scores.slice(0,10);localStorage.setItem('zdx_scores',JSON.stringify(scores));best[game]=Math.max(best[game]||0,score);localStorage.setItem('zdx_best',JSON.stringify(best));renderScores()}
+function renderScores(){$('scores').textContent=Object.keys(best).length?Object.entries(best).map(([g,s])=>`${g}: ${s}`).join(' · '):'No scores yet — try a game!';$('leaderboard').innerHTML=scores.length?scores.slice(0,5).map(x=>`<li>${escapeText(x.name)} — ${escapeText(x.game)}: <b>${x.score}</b></li>`).join(''):'<li class="muted">Play a game to add your score.</li>'}
+function escapeText(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+let reactionTimer=null,reactionStart=0,reactionReady=false;
+function startReaction(){clearTimeout(reactionTimer);reactionReady=false;$('reactionBox').innerHTML='<span class="big">Wait…</span><br>Tap only when the box turns green.';$('reactionBox').style.background='#33243d';reactionTimer=setTimeout(()=>{reactionReady=true;reactionStart=performance.now();$('reactionBox').style.background='#124b38';$('reactionBox').innerHTML='<button onclick="tapReaction()">TAP NOW!</button>'},1200+Math.random()*3000)}
+function tapReaction(){if(!reactionReady){$('reactionBox').textContent='Too soon! Try again.';clearTimeout(reactionTimer);return}let ms=Math.round(performance.now()-reactionStart);reactionReady=false;$('reactionBox').innerHTML=`<span class="score">${ms} ms</span><br>Nice reaction!`;addScore('Reaction',Math.max(1,1000-ms))}
+let secret=0,tries=0;
+function startGuess(){secret=1+Math.floor(Math.random()*20);tries=0;$('guessResult').textContent='New number chosen. Make your first guess!';$('guessInput').value=''}
+function checkGuess(){if(!secret){$('guessResult').textContent='Tap New round first.';return}let n=Number($('guessInput').value);if(!Number.isInteger(n)||n<1||n>20){$('guessResult').textContent='Enter a whole number from 1 to 20.';return}tries++;if(n===secret){let pts=Math.max(1,100-tries*10);$('guessResult').innerHTML=`<span class="score">Correct! You got it in ${tries} tries. +${pts} points</span>`;addScore('Number Guess',pts);secret=0}else $('guessResult').textContent=n<secret?'Too low — try a higher number.':'Too high — try a lower number.'}
+let cards=[],first=null,locked=false,matches=0,moves=0;
+function startMemory(){cards=['🎮','🚀','⭐','🎧','🎮','🚀','⭐','🎧'].sort(()=>Math.random()-.5);first=null;locked=false;matches=0;moves=0;drawMemory()}
+function drawMemory(){ $('memoryBox').innerHTML=`<p class="muted">Matches: ${matches}/4 · Moves: ${moves}</p><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:7px">${cards.map((c,i)=>`<button class="secondary" style="min-height:48px;font-size:1.35rem" onclick="flipCard(${i})">${c==='?'?'❔':c}</button>`).join('')}</div>`}
+function flipCard(i){if(locked||cards[i]==='?'||!cards[i])return;let buttons=$('memoryBox').querySelectorAll('button');buttons[i].textContent=cards[i];if(first===null){first=i;return}moves++;if(cards[first]===cards[i]){cards[first]=cards[i]='?';matches++;first=null;if(matches===4){let pts=Math.max(10,100-moves*5);$('memoryBox').innerHTML=`<p class="score">You matched all pairs in ${moves} moves! +${pts} points</p><button onclick="startMemory()">Play again</button>`;addScore('Memory Match',pts)}else drawMemory()}else{locked=true;let a=first,b=i;setTimeout(()=>{cards[a]=cards[b]='';first=null;locked=false;cards[a]=cards[b]=cards[a]||cards[b]||''; // redraw using saved values below
+cards[a]=window._memoryValues[a];cards[b]=window._memoryValues[b];drawMemory()},650)}}
+const originalStartMemory=startMemory;
+startMemory=function(){window._memoryValues=['🎮','🚀','⭐','🎧','🎮','🚀','⭐','🎧'].sort(()=>Math.random()-.5);cards=[...window._memoryValues];first=null;locked=false;matches=0;moves=0;drawMemory()};
+showProfile();$('year').textContent=new Date().getFullYear();
+</script>
+</body>
+</html>
