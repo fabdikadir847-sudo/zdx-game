@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10172d">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="ZDX GAME">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>ZDX GAME — Your World. Your Game.</title>
+<meta name="description" content="Play friendly mini-games and arcade challenges at ZDX GAME.">
+<style>
+:root{--bg:#0b1020;--panel:#151e36;--panel2:#1c2947;--text:#f4f7ff;--muted:#aab6d3;--cyan:#53e0e8;--pink:#ff6db5;--gold:#ffd166;--line:#2d3a5e}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#26345c 0,#0b1020 42%);color:var(--text);font:16px system-ui,Arial,sans-serif}
+header{padding:26px 18px 20px;text-align:center;border-bottom:1px solid var(--line)}
+.logo{font-weight:1000;letter-spacing:2px;font-size:clamp(2rem,7vw,3.5rem);background:linear-gradient(90deg,var(--cyan),#fff,var(--pink));color:transparent;background-clip:text}
+.tag{color:var(--muted);font-weight:700}.hero{max-width:1000px;margin:auto;padding:25px 18px}
+h1{font-size:clamp(1.7rem,5vw,2.5rem);margin:8px 0}.eyebrow{color:var(--cyan);font-weight:800;letter-spacing:2px;font-size:.8rem}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}.stat,.panel,.game{background:linear-gradient(145deg,var(--panel),#111a30);border:1px solid var(--line);border-radius:18px;padding:15px}
+.stat strong{display:block;font-size:1.5rem;color:var(--gold)}.stat span{color:var(--muted);font-size:.85rem}
+nav{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:18px}a,button{font:inherit}nav a,.btn{border:1px solid var(--line);border-radius:12px;padding:10px 14px;color:var(--text);text-decoration:none;background:var(--panel2);cursor:pointer;font-weight:750}
+nav a:hover,.btn:hover{border-color:var(--cyan);transform:translateY(-1px)}
+main{max-width:1100px;margin:auto;padding:0 18px 50px}.section-title{margin:28px 0 14px;font-size:1.5rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.game h3{margin:0 0 6px}.game p{color:var(--muted);margin:5px 0 13px;min-height:42px}.emoji{font-size:2rem}.game .btn{background:linear-gradient(90deg,#17485a,#34305f);border-color:#42627c}
+.game-area{margin-top:12px;padding:12px;border-radius:12px;background:#0a1225;border:1px solid var(--line);min-height:65px}
+input,select{background:#0b1428;color:var(--text);border:1px solid #526487;border-radius:10px;padding:10px;max-width:100%}
+.small{font-size:.85rem;color:var(--muted)}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+canvas{display:block;width:100%;max-width:420px;height:260px;background:#101a30;border:1px solid #445477;border-radius:12px;margin:10px auto;touch-action:pan-y}
+.controls{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:8px}.controls button{min-width:68px}
+footer{border-top:1px solid var(--line);padding:22px;text-align:center;color:var(--muted)}
+.hidden{display:none!important}.good{color:#7ff0b0}.bad{color:#ff9aab}
+@media(max-width:520px){.stats{gap:7px}.stat{padding:10px}.stat strong{font-size:1.2rem}.game{padding:13px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">ZDX GAME</div><div class="tag">Your World. Your Game.</div>
+ <nav><a href="#games">Games</a><a href="#progress">Progress</a><a href="#profile">Player</a></nav>
+</header>
+<section class="hero">
+ <div class="eyebrow">PLAY • IMPROVE • HAVE FUN</div>
+ <h1>Welcome to your game world</h1>
+ <p class="tag">Quick challenges, friendly competition and new personal records.</p>
+ <div class="stats">
+  <div class="stat"><strong id="level">1</strong><span>Player level</span></div>
+  <div class="stat"><strong id="xp">0 XP</strong><span>Experience</span></div>
+  <div class="stat"><strong id="played">0</strong><span>Games completed</span></div>
+ </div>
+</section>
+<main>
+<section class="panel" id="profile">
+ <h2>👤 Player profile</h2>
+ <div class="row"><input id="nickname" maxlength="16" placeholder="Choose a nickname"><button class="btn" onclick="saveName()">Save nickname</button><span id="welcome" class="small">Choose a nickname to get started.</span></div>
+ <p class="small">Use a nickname only. Don't enter your real name, phone number, email or other private details.</p>
+</section>
+<h2 class="section-title" id="games">🎮 Mini-games and arcade</h2>
+<div class="grid">
+ <article class="game"><div class="emoji">❎</div><h3>Tic-Tac-Toe</h3><p>Play X against a simple computer opponent.</p><button class="btn" onclick="ticStart()">New match</button><div class="game-area" id="tic">Your turn! <div id="board" class="row"></div></div></article>
+ <article class="game"><div class="emoji">✊</div><h3>Rock Paper Scissors</h3><p>Choose your move and see what the computer picks.</p><div class="row"><button class="btn" onclick="rps('Rock')">✊</button><button class="btn" onclick="rps('Paper')">✋</button><button class="btn" onclick="rps('Scissors')">✌️</button></div><div class="game-area" id="rps">Choose a move!</div></article>
+ <article class="game"><div class="emoji">⚡</div><h3>Reaction Challenge</h3><p>Wait for green, then tap as quickly as you can.</p><button class="btn" onclick="reactionStart()">Start</button><button class="btn hidden" id="reactTap" onclick="reactionTap()">TAP!</button><div class="game-area" id="reaction">Ready when you are.</div></article>
+ <article class="game"><div class="emoji">🔢</div><h3>Number Guess</h3><p>Guess the secret number from 1 to 20.</p><button class="btn" onclick="numberStart()">New round</button><div class="game-area"><input id="guess" type="number" min="1" max="20" placeholder="1–20"><button class="btn" onclick="numberGuess()">Guess</button><div id="numberMsg">Start a round first.</div></div></article>
+ <article class="game"><div class="emoji">🧠</div><h3>Memory Match</h3><p>Find all four matching pairs.</p><button class="btn" onclick="memoryStart()">Start game</button><div class="game-area" id="memory">Matches: 0/4</div></article>
+ <article class="game"><div class="emoji">🎯</div><h3>Quick Quiz</h3><p>Answer a general-knowledge question.</p><button class="btn" onclick="quizStart()">Start quiz</button><div class="game-area" id="quiz">Tap Start quiz to play.</div></article>
+ <article class="game"><div class="emoji">🏎️</div><h3>Car Racing</h3><p>Dodge traffic and collect points. Use the arrows or buttons.</p><button class="btn" onclick="raceStart('car')">Start race</button><div class="game-area" id="carGame"></div></article>
+ <article class="game"><div class="emoji">🚗</div><h3>Drift Challenge</h3><p>Steer left and right to stay on the winding track.</p><button class="btn" onclick="raceStart('drift')">Start drift</button><div class="game-area" id="driftGame"></div></article>
+ <article class="game"><div class="emoji">🚙</div><h3>Monster Truck</h3><p>Drive over rolling bumps and avoid obstacles.</p><button class="btn" onclick="raceStart('truck')">Start truck</button><div class="game-area" id="truckGame"></div></article>
+ <article class="game"><div class="emoji">🏍️</div><h3>Bike Racing</h3><p>Ride through the course and avoid cones.</p><button class="btn" onclick="raceStart('bike')">Start bike race</button><div class="game-area" id="bikeGame"></div></article>
+</div>
+<section class="panel" id="progress" style="margin-top:24px">
+ <h2>🏆 Progress & achievements</h2><p id="achievement">Play games to earn XP and unlock achievements.</p>
+ <p>🔇 Sound off · <span class="small">Scores and nickname are saved only in this browser on this device.</span></p>
+ <h3>📊 Personal bests & recent scores</h3><ol id="scores"><li>Play a game to record results.</li></ol>
+ <button class="btn" onclick="resetScores()">Reset my scores</button>
+</section>
+<section class="panel" style="margin-top:14px"><h3>🌐 Before inviting lots of players</h3><p class="small">A shared leaderboard needs a secure server and database. Before adding accounts, chat or public profiles, plan privacy and moderation carefully. Ask a trusted adult to help review hosting, costs and legal requirements. Test the games on different phones and browsers first.</p></section>
+</main>
+<footer>© ZDX GAME · Your World. Your Game. · Play fair. Have fun. Be kind.</footer>
+<script>
+const $=id=>document.getElementById(id);let data={xp:0,played:0,scores:[],name:''};
+try{data={...data,...JSON.parse(localStorage.getItem('zdxSave')||'{}')}}catch(e){}
+function save(){localStorage.setItem('zdxSave',JSON.stringify(data));render()}
+function render(){$('level').textContent=1+Math.floor(data.xp/100);$('xp').textContent=data.xp+' XP';$('played').textContent=data.played;$('nickname').value=data.name||'';$('welcome').textContent=data.name?'Welcome, '+data.name+'!':'Choose a nickname to get started.';$('achievement').textContent=data.played>=10?'🏅 Arcade Explorer unlocked!':data.played>=5?'⭐ Getting the hang of it!':'Play games to earn XP and unlock achievements.';$('scores').innerHTML=data.scores.length?data.scores.slice(-8).reverse().map(s=>'<li>'+esc(s)+'</li>').join(''):'<li>Play a game to record results.</li>'}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function saveName(){data.name=$('nickname').value.trim().slice(0,16);save()}
+function award(game,points=10){data.xp+=points;data.played++;data.scores.push(game+' (+'+points+' XP)');save()}
+function resetScores(){if(confirm('Reset your scores and XP on this device?')){data.xp=0;data.played=0;data.scores=[];save()}}render();
+// Tic tac toe
+let cells=Array(9).fill(''),ticOver=false;
+function ticStart(){cells=Array(9).fill('');ticOver=false;drawTic()}
+function drawTic(){ $('board').innerHTML=cells.map((v,i)=>'<button class="btn" style="width:48px;height:44px" onclick="ticMove('+i+')">'+(v||'·')+'</button>').join('');$('tic').firstChild.textContent='Your turn! '}
+function winner(a){for(let [x,y,z] of [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]])if(a[x]&&a[x]===a[y]&&a[y]===a[z])return a[x];return a.every(Boolean)?'draw':null}
+function ticMove(i){if(cells[i]||ticOver)return;cells[i]='X';let w=winner(cells);if(!w){let opts=cells.map((v,j)=>v?'':j).filter(v=>v!=='');if(opts.length)cells[opts[Math.floor(Math.random()*opts.length)]]='O';w=winner(cells)}drawTic();if(w){ticOver=true;$('tic').firstChild.textContent=w==='X'?'You win!':w==='O'?'Computer wins.':'Draw!';if(w==='X')award('Tic-Tac-Toe',15)}}
+ticStart();
+function rps(p){let c=['Rock','Paper','Scissors'][Math.floor(Math.random()*3)],v=p===c?'Draw':({Rock:'Scissors',Paper:'Rock',Scissors:'Paper'}[p]===c?'You win!':'Computer wins');$('rps').textContent='You: '+p+' · Computer: '+c+' — '+v;if(v==='You win!')award('Rock Paper Scissors',10)}
+// Reaction
+let reactionTimer=null,greenAt=0,reactState='idle';
+function reactionStart(){clearTimeout(reactionTimer);reactState='wait';$('reaction').textContent='Wait for green...';$('reaction').style.background='#8a3d45';$('reactTap').classList.add('hidden');reactionTimer=setTimeout(()=>{reactState='go';greenAt=performance.now();$('reaction').textContent='GO! Tap now!';$('reaction').style.background='#176b49';$('reactTap').classList.remove('hidden')},1200+Math.random()*2500)}
+function reactionTap(){if(reactState==='go'){let ms=Math.round(performance.now()-greenAt);$('reaction').textContent='Your time: '+ms+' ms';$('reactTap').classList.add('hidden');reactState='done';award('Reaction Challenge',15)}else if(reactState==='wait'){$('reaction').textContent='Too early! Try again.';clearTimeout(reactionTimer);reactState='idle';$('reactTap').classList.add('hidden')}}
+function numberStart(){window.secret=1+Math.floor(Math.random()*20);window.guesses=0;$('numberMsg').textContent='I picked a number. Good luck!'}
+function numberGuess(){if(!window.secret){$('numberMsg').textContent='Start a round first.';return}let n=+$('guess').value;if(n<1||n>20){$('numberMsg').textContent='Enter a number from 1 to 20.';return}window.guesses++;if(n===window.secret){$('numberMsg').textContent='Correct! You got it in '+window.guesses+' guesses.';window.secret=null;award('Number Guess',15)}else $('numberMsg').textContent=n<window.secret?'Too low. Try again!':'Too high. Try again!'}
+const cards=['🍉','🚀','⭐','🐱','🍉','🚀','⭐','🐱'];let chosen=[],matched=[];
+function memoryStart(){chosen=[];matched=[];let a=[...cards].sort(()=>Math.random()-.5);$('memory').innerHTML='<div class="row">'+a.map((v,i)=>'<button class="btn" id="m'+i+'" onclick="flip('+i+',\''+v+'\')">❔</button>').join('')+'</div><p>Matches: 0/4</p>';window.mem=a}
+function flip(i,v){if(matched.includes(i)||chosen.some(x=>x.i===i)||chosen.length===2)return;$('m'+i).textContent=v;chosen.push({i,v});if(chosen.length===2){if(chosen[0].v===chosen[1].v){matched.push(...chosen.map(x=>x.i));chosen=[];$('memory').querySelector('p').textContent='Matches: '+matched.length/2+'/4';if(matched.length===8)award('Memory Match',20)}else setTimeout(()=>{chosen.forEach(x=>$('m'+x.i).textContent='❔');chosen=[]},650)}}
+const questions=[['Which planet is known as the Red Planet?',['Mars','Venus','Jupiter'],0],['How many sides does a hexagon have?',['Five','Six','Eight'],1],['What is the largest ocean?',['Atlantic','Indian','Pacific'],2],['Which animal is the tallest?',['Giraffe','Elephant','Horse'],0]];
+function quizStart(){let q=questions[Math.floor(Math.random()*questions.length)];$('quiz').innerHTML='<b>'+q[0]+'</b><div class="row">'+q[1].map((v,i)=>'<button class="btn" onclick="quizAnswer('+i+','+q[2]+')">'+v+'</button>').join('')+'</div>'}
+function quizAnswer(i,a){$('quiz').textContent=i===a?'Correct! Great job.':'Not quite — good try!';if(i===a)award('Quick Quiz',10)}
+// Canvas arcade games: keyboard arrows or touch buttons
+let game=null,raf=null;
+function raceStart(type){cancelAnimationFrame(raf);let id={car:'carGame',drift:'driftGame',truck:'truckGame',bike:'bikeGame'}[type];$(id).innerHTML='<canvas id="cv" width="420" height="260"></canvas><div class="controls"><button class="btn" onclick="steer(-1)">◀ Left</button><button class="btn" onclick="steer(1)">Right ▶</button><button class="btn" onclick="raceStart(\''+type+'\')">Restart</button></div><div class="small" id="raceScore">Score: 0 · Use ← → or buttons</div>';
+game={type,x:210,score:0,obstacles:[],tick:0,over:false};loop()}
+function steer(d){if(game&&!game.over)game.x=Math.max(75,Math.min(345,game.x+d*32))}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft')steer(-1);if(e.key==='ArrowRight')steer(1)});
+function loop(){if(!game)return;let c=$('cv');if(!c)return;let ctx=c.getContext('2d'),g=game;g.tick++;ctx.clearRect(0,0,420,260);ctx.fillStyle='#24334d';ctx.fillRect(0,0,420,260);ctx.fillStyle='#53627b';ctx.fillRect(55,0,310,260);ctx.strokeStyle='#fff';ctx.setLineDash([18,14]);ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(210,0);ctx.lineTo(210,260);ctx.stroke();ctx.setLineDash([]);
+ if(g.tick%48===0)g.obstacles.push({x:90+Math.random()*240,y:-20});
+ g.obstacles.forEach(o=>o.y+=g.type==='bike'?4.2:3.5);g.obstacles=g.obstacles.filter(o=>o.y<280);
+ let curve=g.type==='drift'?Math.sin(g.tick/35)*35:0,playerX=g.x+curve;
+ ctx.font='28px sans-serif';ctx.textAlign='center';ctx.fillText(({car:'🏎️',drift:'🚗',truck:'🚙',bike:'🏍️'})[g.type],playerX,225);
+ g.obstacles.forEach(o=>{ctx.fillText(g.type==='bike'?'🔺':'🚧',o.x,o.y);if(Math.abs(o.x-playerX)<30&&Math.abs(o.y-225)<28)g.over=true});
+ if(g.over){ctx.fillStyle='#fff';ctx.font='bold 24px sans-serif';ctx.fillText('RACE OVER!',210,125);$('raceScore').textContent='Final score: '+g.score+' — tap Restart to play again';if(g.score>0)award(({car:'Car Racing',drift:'Drift Challenge',truck:'Monster Truck',bike:'Bike Racing'})[g.type],Math.min(30,10+Math.floor(g.score/5)));return}
+ if(g.tick%6===0)g.score++;$('raceScore').textContent='Score: '+g.score+' · Dodge the obstacles';raf=requestAnimationFrame(loop)}
+</script>
+
+<script>
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js')
+      .catch(err => console.log('Offline setup will retry next time:', err));
+  });
+}
+</script>
+
+</body></html>
